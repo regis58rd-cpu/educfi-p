@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le premier mois de Sam</title>
-<meta name="claude:search" content="Parcours interactif à étapes sur les moyens de paiement pour des élèves de lycée professionnel : on suit Sam qui paie en ville puis déjoue des arnaques sur son téléphone. Chaque mauvais choix ouvre une branche avec sa conséquence. Jeu à étoiles, bonus carte bancaire et distributeur, cartes mentales de synthèse à compléter puis corriger en classe.">
+<meta name="claude:search" content="Parcours interactif à étapes sur les moyens de paiement pour des élèves de lycée professionnel : on suit Sam qui paie en ville puis déjoue des arnaques sur son téléphone. Chaque mauvais choix ouvre une branche avec sa conséquence. Tableau de bord sombre avec barre latérale, jeu à étoiles, bonus carte bancaire et distributeur, cartes mentales de synthèse à compléter puis corriger en classe.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: jeu de plateau joyeux mais net, pour des ados de 15 ans en fin de journée
-   IDEA: un plan de ville en carton façon jeu de société, que l'on parcourt case par case
-   PICTURE: la case du lieu en grand (pictogramme dessiné) + le téléphone de Sam au parcours 2
-   COLOUR and TYPE: bleu nuit dominant, jaune pièce d'or, corail pour les erreurs ; Baloo 2 + Nunito
-   LAYOUT: piste d'étapes en haut, scène au centre, réponses en colonne large */
-:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0e1630);--card:light-dark(#ffffff,#18244a);--ink:light-dark(#13213f,#eef1fa);--soft:light-dark(#5a6683,#a9b4d3);--blue:#1d3f8f;--deep:#12306b;--gold:#ffc533;--coral:#e8513f;--line:light-dark(#d9d3c5,#2b3a66)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: tableau de bord d'appli d'apprentissage, sombre, doux et net, pour des ados en fin de journée
+   IDEA: l'espace élève d'une appli bancaire-école : navigation latérale, cartes flottantes, progression visible
+   PICTURE: carte d'accueil en dégradé avec une pièce mascotte ; la scène du lieu ou le téléphone de Sam pendant le jeu
+   COLOUR and TYPE: bleu nuit, cartes indigo, accent bleu vif, or pour les étoiles, corail pour les erreurs ; Plus Jakarta Sans
+   LAYOUT: barre latérale + en-tête ; grille de cartes au tableau de bord ; scène et réponses en deux colonnes pendant le jeu */
+:root{color-scheme:dark;--bg:#131834;--panel:#1a2043;--card:#222a52;--card2:#2b3462;--ink:#eef0ff;--soft:#a3abd6;--blue:#1d9bf0;--deep:#3a4796;--gold:#ffc94d;--coral:#ff6b6b;--line:#39437e;--glow:0 18px 40px rgba(4,7,28,.45)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+body{margin:0;background:radial-gradient(1200px 700px at 70% -10%,#2a3478 0,transparent 60%),var(--bg);min-height:100vh;color:var(--ink);font:16.5px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:inherit;font-weight:800;line-height:1.1;text-wrap:balance;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -25,20 +25,49 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </head>
 <body>
 <style>
-.top{background:var(--deep);color:#fff;padding:14px max(4vw,16px);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.top h1{font-size:clamp(24px,3.4vw,34px)}
-.top .sub{opacity:.8;font-size:14px}
-.top .score{margin-left:auto;background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh;max-width:1480px;margin:0 auto}
+.side{position:sticky;top:0;height:100vh;padding:24px 14px;display:flex;flex-direction:column;gap:4px;background:var(--panel);border-right:1px solid rgba(255,255,255,.04);border-radius:0 28px 28px 0}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800;font-size:16px;padding:0 10px 22px;line-height:1.2}
+.logo svg{width:38px;height:38px;flex:none}
+.navsep{font-size:12px;color:var(--soft);padding:14px 14px 4px;opacity:.75}
+.nav{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;color:var(--soft);padding:10px 14px;border-radius:14px;font-weight:700;min-height:44px;position:relative;font-size:15px}
+.nav svg{width:20px;height:20px;flex:none}
+.nav:hover:not([disabled]){background:rgba(255,255,255,.05);color:var(--ink)}
+.nav.on{background:var(--card2);color:var(--ink)}
+.nav.on::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:4px;border-radius:4px;background:var(--blue)}
+.nav[disabled]{opacity:.38;cursor:not-allowed}
+.side .note{margin-top:auto;padding:0 14px;font-size:12px}
+.mainwrap{min-width:0}
+.top{display:flex;align-items:center;gap:14px;padding:22px clamp(16px,3vw,36px) 0;flex-wrap:wrap}
+.top h1{font-size:22px}
+.top .sub{color:var(--soft);font-size:13px}
+.top .score{margin-left:auto;background:var(--card);border-radius:999px;padding:9px 16px;font-weight:800;white-space:nowrap;box-shadow:var(--glow)}
+.me{display:flex;align-items:center;gap:10px;font-weight:700;padding-left:14px;border-left:1px solid var(--line)}
+.ava{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8b95f2,#1d9bf0);color:#fff;font-weight:800;flex:none}
 .star{color:var(--gold)}
-main{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 60px}
-.btn{border:0;border-radius:14px;padding:12px 20px;min-height:48px;font-weight:800;background:var(--blue);color:#fff;box-shadow:0 4px 0 #0b2357}
-.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #0b2357}
+main{padding:22px clamp(16px,3vw,36px) 60px;max-width:1200px}
+.btn{border:0;border-radius:999px;padding:12px 24px;min-height:48px;font-weight:800;background:var(--blue);color:#fff;box-shadow:0 10px 22px rgba(29,155,240,.32);display:inline-flex;align-items:center;gap:10px}
+.btn:active{transform:translateY(1px)}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
-.btn.gold{background:var(--gold);color:#13213f;box-shadow:0 4px 0 #c18e00}
+.btn.gold{background:var(--blue);color:#fff}
+.btn.trap{background:var(--coral);box-shadow:0 10px 22px rgba(255,107,107,.3)}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:sticky;z-index:5;height:auto;flex-direction:row;overflow-x:auto;padding:8px;gap:4px;border-radius:0 0 20px 20px}.logo,.navsep,.side .note{display:none}.nav{flex:none;width:auto}.nav span{white-space:nowrap}.nav.on::before{display:none}.me span{display:none}}
 </style>
+<div class="shell">
+<aside class="side" aria-label="Navigation">
+  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ffc94d"/><circle cx="20" cy="20" r="13" fill="none" stroke="#e0a01f" stroke-width="2.5"/><circle cx="15.5" cy="18" r="2" fill="#2a1d0a"/><circle cx="24.5" cy="18" r="2" fill="#2a1d0a"/><path d="M15 24q5 4.5 10 0" stroke="#2a1d0a" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span>Le premier mois<br>de Sam</span></div>
+  <button class="nav" data-nav="home" id="hb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span>Tableau de bord</span></button>
+  <div class="navsep">Payer</div>
+  <button class="nav" data-nav="p1"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Parcours 1</span></button><button class="nav" data-nav="card"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="2" y="9" width="20" height="3" fill="#131834"/></svg><span>Bonus carte</span></button><button class="nav" data-nav="dab"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><rect x="7" y="5" width="10" height="6" rx="1" fill="#131834"/><rect x="7" y="15" width="10" height="2" rx="1" fill="#131834"/></svg><span>Bonus distributeur</span></button><button class="nav" data-nav="s1"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><circle cx="4" cy="5" r="2.5"/><circle cx="20" cy="5" r="2.5"/><circle cx="4" cy="19" r="2.5"/><circle cx="20" cy="19" r="2.5"/><path d="M6 6.5l3.5 3.5M18 6.5L14.5 10M6 17.5l3.5-3.5M18 17.5L14.5 14" stroke="currentColor" stroke-width="2"/></svg><span>Synthèse 1</span></button>
+  <div class="navsep">Se protéger</div>
+  <button class="nav" data-nav="p2"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/></svg><span>Parcours 2</span></button><button class="nav" data-nav="s2"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><circle cx="4" cy="5" r="2.5"/><circle cx="20" cy="5" r="2.5"/><circle cx="4" cy="19" r="2.5"/><circle cx="20" cy="19" r="2.5"/><path d="M6 6.5l3.5 3.5M18 6.5L14.5 10M6 17.5l3.5-3.5M18 17.5L14.5 14" stroke="currentColor" stroke-width="2"/></svg><span>Synthèse 2</span></button>
+  <p class="note">Situations, banques, sites et numéros inventés pour l'exercice.</p>
+</aside>
+<div class="mainwrap">
 <header class="top">
-  <div><h1>Le premier mois de Sam</h1><div class="sub">Passeport EDUCFI · Les moyens de paiement</div></div>
+  <div><h1 id="ttl">Tableau de bord</h1><div class="sub">Passeport EDUCFI · Les moyens de paiement</div></div>
   <div class="score" id="score" aria-live="polite"></div>
+  <div class="me"><div class="ava" id="meAva">?</div><span id="meName">Élève</span></div>
 </header>
 
 <style>
@@ -58,23 +87,60 @@ main{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 60px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .route .done{color:var(--gold)}}
 @media(max-width:700px){.hero{grid-template-columns:1fr}}
 </style>
+<style>
+.dash{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,.95fr);grid-template-areas:"hero hero side" "perf rings side" "tasks tasks side";gap:22px;align-items:start}
+.card{background:var(--card);border-radius:24px;padding:22px;box-shadow:var(--glow);border:1px solid rgba(255,255,255,.04)}
+.card h3{font-size:17px;margin-bottom:12px}
+.hero2{grid-area:hero;position:relative;border-radius:26px;padding:28px 30px;background:linear-gradient(115deg,#5867c9,#6f7fd6 55%,#8e98e6);min-height:210px;box-shadow:var(--glow);color:#fff}
+.hero2 h2{font-size:clamp(28px,3vw,36px)}
+.hero2 p{max-width:44ch;margin:8px 0 20px;opacity:.92}
+.hero2 .mascot{position:absolute;right:14px;bottom:-14px;width:min(34%,210px);filter:drop-shadow(0 18px 20px rgba(10,14,50,.45))}
+.side-col{grid-area:side;display:grid;gap:22px}
+.perf{grid-area:perf}.rings{grid-area:rings}.tasks{grid-area:tasks}
+.perf .tot{font-weight:800;margin-bottom:6px}
+.bar{display:grid;grid-template-columns:46px minmax(0,1fr) 128px;gap:12px;align-items:center;margin:13px 0;font-size:15px}
+.bar>span{color:var(--soft)}
+.tr{height:12px;border-radius:999px;background:#141a3a;overflow:hidden}
+.tr i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4f7fe8,#9bbcff);box-shadow:0 0 12px rgba(120,160,255,.55)}
+.ringgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;justify-items:center;text-align:center;color:var(--soft);font-size:14px}
+.ring{width:86px;height:86px}
+.thead,.row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:center}
+.thead{padding:0 18px;color:var(--soft);font-size:13px;font-weight:700}
+.row{width:100%;border:0;text-align:left;background:var(--card2);border-radius:999px;padding:11px 18px;margin-top:10px;color:var(--ink);min-height:50px;font-weight:700}
+.row:hover:not([disabled]){background:#343e74}
+.row[disabled]{opacity:.42;cursor:not-allowed}
+.row .st{color:var(--soft);font-size:14px;font-weight:600}
+.pg{display:flex;align-items:center;gap:10px;font-size:14px}.pg .tr{flex:1;height:8px}
+.prof .who{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.prof .ava{width:66px;height:66px;font-size:28px}
+.prof input{font:inherit;font-size:17px;font-weight:800;width:100%;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink);min-height:46px}
+.prof .lvl{color:var(--soft);font-size:14px}
+.bankc{border-radius:20px;padding:18px 20px;background:linear-gradient(135deg,#2e86f0,#5b4fe0);color:#fff;aspect-ratio:1.62;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 30px rgba(40,90,240,.35);margin-bottom:14px}
+.bankc .top2{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.bankc .num{font-size:clamp(17px,1.6vw,21px);letter-spacing:1px;font-weight:700}
+.bankc .chip{width:40px;height:30px;border-radius:6px;background:linear-gradient(135deg,#ffe08a,#d9a326)}
+.small{font-size:13px;color:var(--soft)}
+@media(max-width:1150px){.dash{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hero hero" "perf rings" "tasks tasks" "side side"}.side-col{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.dash{grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "perf" "rings" "tasks" "side"}.side-col{grid-template-columns:1fr}.hero2{padding-bottom:120px}.hero2 .mascot{width:120px;bottom:-10px}.thead{display:none}.row{grid-template-columns:1fr;border-radius:18px;gap:4px}.bar{grid-template-columns:42px minmax(0,1fr)}.bar b{grid-column:2}}
+</style>
 <main id="app"></main>
+</div></div>
 
 <style>
 .trail{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
-.trail span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--card);border:2px solid var(--line);color:var(--soft)}
+.trail span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--card2);border:2px solid transparent;color:var(--soft)}
 .trail span.on{background:var(--gold);border-color:var(--gold);color:#13213f}
-.trail span.ok{background:var(--blue);border-color:var(--blue);color:#fff}
+.trail span.ok{background:#4f7fe8;border-color:#4f7fe8;color:#fff}
 .stage{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:start}
-.scene{background:var(--deep);color:#fff;border-radius:24px;padding:22px;display:grid;gap:12px;position:relative;overflow:hidden}
-.scene .place{font-family:"Baloo 2",sans-serif;font-size:28px}
+.scene{background:linear-gradient(135deg,#6574d4,#3f4cab);box-shadow:var(--glow);color:#fff;border-radius:24px;padding:22px;display:grid;gap:12px;position:relative;overflow:hidden}
+.scene .place{font-family:inherit;font-weight:800;font-size:28px}
 .scene svg.pic{width:100%;height:auto;max-height:230px}
 .scene .ctx{background:rgba(255,255,255,.1);border-radius:14px;padding:12px 14px}
-.panel{background:var(--card);border-radius:24px;padding:22px;display:grid;gap:14px;box-shadow:0 2px 0 var(--line)}
+.panel{background:var(--card);border-radius:24px;padding:22px;display:grid;gap:14px;box-shadow:var(--glow);border:1px solid rgba(255,255,255,.04)}
 .panel h2{font-size:clamp(22px,2.6vw,28px)}
 .opts{display:grid;gap:10px}
-.opt{text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 16px;min-height:48px;font-weight:700;display:flex;gap:10px;align-items:center}
-.opt:hover:not([disabled]){border-color:var(--blue)}
+.opt{text-align:left;border:2px solid transparent;background:var(--card2);border-radius:14px;padding:12px 16px;min-height:48px;font-weight:700;display:flex;gap:10px;align-items:center}
+.opt:hover:not([disabled]){border-color:var(--blue);background:#323c70}
 .opt[disabled]{opacity:.45;cursor:not-allowed;text-decoration:line-through}
 .opt.good{border-color:var(--blue);background:var(--blue);color:#fff;opacity:1;text-decoration:none}
 .grid6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
@@ -82,7 +148,7 @@ main{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 60px}
 .fb.ko{background:light-dark(#fde6e2,#4a1f1c);border-left:6px solid var(--coral)}
 .fb.ok{background:light-dark(#e4ebfa,#1d2f63);border-left:6px solid var(--blue)}
 .fb.mid{background:light-dark(#fff3cf,#4a3b10);border-left:6px solid var(--gold)}
-.fb b{display:block;font-family:"Baloo 2",sans-serif;font-size:20px;margin-bottom:2px}
+.fb b{display:block;font-family:inherit;font-weight:800;font-size:20px;margin-bottom:2px}
 .retenir{border:2px dashed var(--gold);border-radius:16px;padding:12px 16px}
 .retenir b{font-family:"Baloo 2",sans-serif}
 @keyframes pop{from{transform:scale(.97);opacity:0}}
@@ -107,12 +173,12 @@ main{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 60px}
 .web .body{padding:12px}
 .decide{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .decide .btn{width:100%}
-.btn.trap{background:var(--coral);box-shadow:0 4px 0 #a32f20}
+
 </style>
 
 <style>
 .end{display:grid;gap:18px}
-.end .big{font-family:"Baloo 2",sans-serif;font-size:clamp(44px,8vw,72px);line-height:1;color:var(--blue)}
+.end .big{font-family:inherit;font-weight:800;font-size:clamp(44px,8vw,72px);line-height:1;color:var(--blue)}
 :root[data-theme=dark] .end .big{color:var(--gold)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .end .big{color:var(--gold)}}
 .end ul{margin:0;padding-left:20px;display:grid;gap:8px}
@@ -128,11 +194,11 @@ main{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 60px}
 
 <style>
 .map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
-.hub{grid-column:2;grid-row:2;align-self:center;background:var(--deep);color:#fff;border-radius:50%;aspect-ratio:1;display:grid;place-items:center;text-align:center;padding:18px;font-family:"Baloo 2",sans-serif;font-size:clamp(20px,2.4vw,28px);line-height:1.1}
-.br{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 2px 0 var(--line);border-top:6px solid var(--blue)}
+.hub{grid-column:2;grid-row:2;align-self:center;background:linear-gradient(135deg,#6574d4,#3f4cab);box-shadow:var(--glow);color:#fff;border-radius:50%;aspect-ratio:1;display:grid;place-items:center;text-align:center;padding:18px;font-family:inherit;font-weight:800;font-size:clamp(20px,2.4vw,28px);line-height:1.1}
+.br{background:var(--card);border-radius:20px;padding:16px 18px;box-shadow:var(--glow);border:1px solid rgba(255,255,255,.05)}
 .br h3{font-size:21px;margin-bottom:6px}
 .br p{margin:6px 0;font-size:15.5px;line-height:1.9}
-.br select,.br input{font:inherit;font-size:16px;min-height:38px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:2px 6px;max-width:100%}
+.br select,.br input{font:inherit;font-size:16px;min-height:38px;border-radius:10px;border:2px solid var(--line);background:var(--card2);color:var(--ink);padding:2px 6px;max-width:100%}
 .br input{width:5.5em;text-align:center}
 .br .right{border-color:var(--blue);background:light-dark(#e4ebfa,#1d2f63)}
 .br .wrong{border-color:var(--coral);background:light-dark(#fde6e2,#4a1f1c)}
@@ -150,18 +216,18 @@ const shop=(roof,label,extra='')=>`<svg class="pic" viewBox="0 0 320 200" aria-h
 <rect x="0" y="170" width="320" height="30" fill="#0b2357"/><rect x="40" y="60" width="240" height="115" rx="6" fill="#f4f1ea"/>
 <path d="M30 62h260l-14-34H44z" fill="${roof}"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${30+i*37.1} 62q18.5 22 37.1 0" fill="${i%2?roof:'#fff'}"/>`).join('')}
 <rect x="62" y="96" width="92" height="60" rx="4" fill="#bcd0f5"/><rect x="180" y="96" width="74" height="79" rx="4" fill="#1d3f8f"/><circle cx="242" cy="138" r="4" fill="#ffc533"/>
-<rect x="96" y="8" width="128" height="26" rx="6" fill="#13213f"/><text x="160" y="27" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="17" fill="#ffc533">${label}</text>${extra}</svg>`;
+<rect x="96" y="8" width="128" height="26" rx="6" fill="#13213f"/><text x="160" y="27" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="17" fill="#ffc533">${label}</text>${extra}</svg>`;
 const PICS={
  boulangerie:shop('#c8823a','BOULANGERIE','<circle cx="90" cy="130" r="14" fill="#d9a35b"/><ellipse cx="128" cy="134" rx="20" ry="9" fill="#c8823a"/>'),
  supermarche:shop('#1d3f8f','SUPERMARCHÉ','<rect x="74" y="118" width="22" height="28" fill="#e8513f"/><rect x="100" y="110" width="22" height="36" fill="#ffc533"/><rect x="126" y="124" width="20" height="22" fill="#fff"/>'),
  sport:shop('#e8513f','SPORT','<path d="M76 140q10-22 30-14l22 8q14 6 4 14H80q-8 0-4-8z" fill="#13213f"/>'),
  kebab:shop('#d14b2a','SNACK','<path d="M90 104h14l-7 46z" fill="#c8823a"/><rect x="112" y="118" width="34" height="26" rx="4" fill="#fff"/>'),
  garage:shop('#5a6683','GARAGE','<circle cx="86" cy="146" r="9" fill="#13213f"/><circle cx="130" cy="146" r="9" fill="#13213f"/><path d="M78 140l12-20h30l14 20z" fill="#e8513f"/>'),
- pote:`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="0" width="320" height="200" fill="#1d3f8f"/><rect x="30" y="30" width="260" height="120" rx="10" fill="#13213f"/><rect x="44" y="44" width="232" height="92" fill="#e8513f" opacity=".85"/><text x="160" y="100" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="28" fill="#fff">CINÉMA</text>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${34+i*32}" y="160" width="24" height="26" rx="6" fill="#ffc533"/>`).join('')}</svg>`,
- forfait:`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="0" width="320" height="200" fill="#1d3f8f"/><rect x="112" y="18" width="96" height="168" rx="16" fill="#13213f"/><rect x="120" y="34" width="80" height="128" rx="6" fill="#bcd0f5"/><text x="160" y="96" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="22" fill="#13213f">9,99 €</text><text x="160" y="118" text-anchor="middle" font-size="12" fill="#13213f">par mois</text><path d="M232 60a40 40 0 0 1 0 80M250 44a62 62 0 0 1 0 112" stroke="#ffc533" stroke-width="6" fill="none"/></svg>`,
- entreprise:`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="170" width="320" height="30" fill="#0b2357"/><rect x="70" y="30" width="180" height="145" fill="#f4f1ea"/>${[0,1,2].map(r=>[0,1,2,3].map(c=>`<rect x="${88+c*40}" y="${46+r*36}" width="26" height="22" fill="#bcd0f5"/>`).join('')).join('')}<rect x="140" y="150" width="40" height="25" fill="#1d3f8f"/><rect x="24" y="110" width="40" height="60" rx="4" fill="#ffc533"/><text x="44" y="146" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="22" fill="#13213f">€</text></svg>`,
- club:`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="0" width="320" height="200" fill="#1d3f8f"/><rect x="0" y="120" width="320" height="80" fill="#2f5bb8"/><rect x="24" y="70" width="70" height="50" fill="none" stroke="#fff" stroke-width="5"/><circle cx="210" cy="150" r="20" fill="#fff"/><path d="M200 140l10 6 10-6M210 146v14" stroke="#13213f" stroke-width="3" fill="none"/><rect x="150" y="18" width="150" height="70" rx="6" fill="#f4f1ea"/><path d="M162 40h120M162 56h80M162 72h50" stroke="#5a6683" stroke-width="3"/><text x="290" y="78" text-anchor="end" font-family="Baloo 2,sans-serif" font-size="14" fill="#e8513f">chèque</text></svg>`,
- web:`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="0" width="320" height="200" fill="#1d3f8f"/><rect x="30" y="20" width="260" height="150" rx="10" fill="#f4f1ea"/><rect x="30" y="20" width="260" height="24" rx="10" fill="#13213f"/><circle cx="46" cy="32" r="4" fill="#e8513f"/><circle cx="60" cy="32" r="4" fill="#ffc533"/><path d="M90 70h40l10 14v60H80V84z" fill="#e8513f"/><path d="M100 70q10 14 20 0" stroke="#13213f" stroke-width="3" fill="none"/><rect x="170" y="74" width="96" height="14" fill="#5a6683"/><rect x="170" y="98" width="60" height="14" fill="#5a6683"/><rect x="170" y="124" width="80" height="26" rx="6" fill="#ffc533"/><text x="210" y="142" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="14" fill="#13213f">35 €</text><rect x="120" y="172" width="80" height="20" fill="#13213f"/></svg>`
+ pote:`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="0" width="320" height="200" fill="#1d3f8f"/><rect x="30" y="30" width="260" height="120" rx="10" fill="#13213f"/><rect x="44" y="44" width="232" height="92" fill="#e8513f" opacity=".85"/><text x="160" y="100" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="28" fill="#fff">CINÉMA</text>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${34+i*32}" y="160" width="24" height="26" rx="6" fill="#ffc533"/>`).join('')}</svg>`,
+ forfait:`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="0" width="320" height="200" fill="#1d3f8f"/><rect x="112" y="18" width="96" height="168" rx="16" fill="#13213f"/><rect x="120" y="34" width="80" height="128" rx="6" fill="#bcd0f5"/><text x="160" y="96" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="22" fill="#13213f">9,99 €</text><text x="160" y="118" text-anchor="middle" font-size="12" fill="#13213f">par mois</text><path d="M232 60a40 40 0 0 1 0 80M250 44a62 62 0 0 1 0 112" stroke="#ffc533" stroke-width="6" fill="none"/></svg>`,
+ entreprise:`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="170" width="320" height="30" fill="#0b2357"/><rect x="70" y="30" width="180" height="145" fill="#f4f1ea"/>${[0,1,2].map(r=>[0,1,2,3].map(c=>`<rect x="${88+c*40}" y="${46+r*36}" width="26" height="22" fill="#bcd0f5"/>`).join('')).join('')}<rect x="140" y="150" width="40" height="25" fill="#1d3f8f"/><rect x="24" y="110" width="40" height="60" rx="4" fill="#ffc533"/><text x="44" y="146" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="22" fill="#13213f">€</text></svg>`,
+ club:`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="0" width="320" height="200" fill="#1d3f8f"/><rect x="0" y="120" width="320" height="80" fill="#2f5bb8"/><rect x="24" y="70" width="70" height="50" fill="none" stroke="#fff" stroke-width="5"/><circle cx="210" cy="150" r="20" fill="#fff"/><path d="M200 140l10 6 10-6M210 146v14" stroke="#13213f" stroke-width="3" fill="none"/><rect x="150" y="18" width="150" height="70" rx="6" fill="#f4f1ea"/><path d="M162 40h120M162 56h80M162 72h50" stroke="#5a6683" stroke-width="3"/><text x="290" y="78" text-anchor="end" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14" fill="#e8513f">chèque</text></svg>`,
+ web:`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="0" width="320" height="200" fill="#1d3f8f"/><rect x="30" y="20" width="260" height="150" rx="10" fill="#f4f1ea"/><rect x="30" y="20" width="260" height="24" rx="10" fill="#13213f"/><circle cx="46" cy="32" r="4" fill="#e8513f"/><circle cx="60" cy="32" r="4" fill="#ffc533"/><path d="M90 70h40l10 14v60H80V84z" fill="#e8513f"/><path d="M100 70q10 14 20 0" stroke="#13213f" stroke-width="3" fill="none"/><rect x="170" y="74" width="96" height="14" fill="#5a6683"/><rect x="170" y="98" width="60" height="14" fill="#5a6683"/><rect x="170" y="124" width="80" height="26" rx="6" fill="#ffc533"/><text x="210" y="142" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14" fill="#13213f">35 €</text><rect x="120" y="172" width="80" height="20" fill="#13213f"/></svg>`
 };
 
 /* ---------- Parcours 1 : payer en ville ---------- */
@@ -261,34 +327,67 @@ const CARD=[{k:'puce',t:'la puce électronique'},{k:'num',t:'le numéro de carte
 const DAB=['Insérer sa carte dans le distributeur','Taper son code en cachant le clavier avec sa main','Choisir le montant à retirer','Reprendre sa carte','Prendre les billets'];
 
 /* ---------- État ---------- */
-const S={name:'',stars:{p1:[],p2:[],card:0,dab:0},done:{},ret:{p1:[],p2:[]},cur:null};
+const S={name:'',stars:{p1:[],p2:[],card:0,dab:0},done:{},ret:{p1:[],p2:[]},cur:null,saved:{}};
 const total=()=>S.stars.p1.reduce((a,b)=>a+b,0)+S.stars.p2.reduce((a,b)=>a+b,0)+S.stars.card+S.stars.dab;
-const paintScore=()=>{$('#score').innerHTML=`${S.name?esc(S.name)+' · ':''}<span class="star">★</span> ${total()}`};
+const TT={home:'Tableau de bord',p1:'Parcours 1 · Payer en ville',p2:'Parcours 2 · Déjouer les pièges',card:'Bonus · Ma carte bancaire',dab:'Bonus · Le distributeur',s1:'Synthèse 1 · Les moyens de paiement',s2:'Synthèse 2 · Se protéger des fraudes'};
+const paintScore=()=>{const nv=S.nav||'home';$('#score').innerHTML=`<span class="star">★</span> ${total()} étoiles`;$('#ttl').textContent=TT[nv]||TT.home;
+  $('#meName').textContent=S.name||'Élève';$('#meAva').textContent=(S.name||'?').charAt(0).toUpperCase();
+  document.querySelectorAll('.nav').forEach(n=>{n.classList.toggle('on',n.dataset.nav===nv);if(n.dataset.nav==='card'||n.dataset.nav==='dab'){n.disabled=!S.done.p1;n.title=S.done.p1?'':'Se débloque après le parcours 1'}})};
 const trail=(n,i,done)=>`<div class="trail" aria-label="Étape ${i+1} sur ${n}">${Array.from({length:n},(_,k)=>`<span class="${k<i||done?'ok':k===i?'on':''}">${k+1}</span>`).join('')}</div>`;
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 
-function home(){
-  S.cur=null;paintScore();
-  const r=(id,t,tag,lock,max)=>{const got=id==='p1'||id==='p2'?S.stars[id].reduce((a,b)=>a+b,0):S.stars[id];
-    return `<button class="route" data-go="${id}" ${lock?'disabled':''}><h3>${t}</h3><span class="tag">${tag}</span>${S.done[id]?`<span class="done">Terminé · ${got} / ${max} ★</span>`:lock?'<span class="tag">Se débloque après « Payer en ville »</span>':''}</button>`};
-  app.innerHTML=`<div class="home">
-   <section class="hero"><div><h2>Sam a 16 ans et reçoit sa première carte bancaire.</h2>
-    <p>Accompagne Sam pendant son premier mois. À chaque étape, fais le bon choix : un mauvais choix a des conséquences, et il faudra les rattraper avant d'avancer. Chaque bonne réponse du premier coup rapporte 3 étoiles. Après chaque parcours, complète la carte mentale de synthèse.</p>
-    <form class="name" id="f"><input id="n" placeholder="Écris ton prénom" value="${esc(S.name)}" autocomplete="off" aria-label="Ton prénom"><button class="btn gold">C'est parti</button></form></div>
-    ${PICS.supermarche}</section>
-   <div class="routes">
-    ${r('p1','Parcours 1 · Payer en ville','10 étapes : boulangerie, magasin, garage, club de foot…',0,30)}
-    ${r('p2','Parcours 2 · Déjouer les pièges','12 messages arrivent sur le téléphone de Sam : piège ou pas ?',0,36)}
-    ${r('card','Bonus · Ma carte bancaire','Retrouve les 6 éléments de la carte de Sam.',!S.done.p1,6)}
-    ${r('dab','Bonus · Le distributeur','Remets dans l\'ordre les étapes d\'un retrait.',!S.done.p1,5)}
-    <button class="route" data-go="s1"><h3>Synthèse 1 · Les moyens de paiement</h3><span class="tag">Après le parcours 1 : complète la carte mentale, nous la corrigerons ensemble.</span></button>
-    <button class="route" data-go="s2"><h3>Synthèse 2 · Se protéger des fraudes</h3><span class="tag">Après le parcours 2 : complète la carte mentale, nous la corrigerons ensemble.</span></button>
-   </div>
-   <p class="note">Situations, banques, sites et numéros de cette page sont inventés pour l'exercice.</p></div>`;
-  $('#f').onsubmit=e=>{e.preventDefault();S.name=$('#n').value.trim().slice(0,30);paintScore();$('[data-go="'+(S.done.p1?'p2':'p1')+'"]').focus()};
-  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.name=$('#n').value.trim().slice(0,30)||S.name;start(b.dataset.go)});
+const MASCOT=`<svg class="mascot" viewBox="0 0 200 210" aria-hidden="true"><defs><radialGradient id="cg" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="#fff6cf"/><stop offset=".45" stop-color="#ffd25a"/><stop offset="1" stop-color="#d48a0c"/></radialGradient><linearGradient id="ce" x1="0" x2="1"><stop offset="0" stop-color="#e3a020"/><stop offset="1" stop-color="#9c5c08"/></linearGradient></defs>
+<path d="M30 118q-22 6-20 26" stroke="#d48a0c" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M168 112q24-6 24-30" stroke="#d48a0c" stroke-width="11" fill="none" stroke-linecap="round"/>
+<circle cx="106" cy="104" r="72" fill="url(#ce)"/><circle cx="98" cy="100" r="72" fill="url(#cg)"/><circle cx="98" cy="100" r="57" fill="none" stroke="#f2b730" stroke-width="5" opacity=".85"/>
+<ellipse cx="78" cy="94" rx="9" ry="12.5" fill="#2a1d0a"/><ellipse cx="118" cy="94" rx="9" ry="12.5" fill="#2a1d0a"/><circle cx="81" cy="89" r="3.2" fill="#fff"/><circle cx="121" cy="89" r="3.2" fill="#fff"/>
+<ellipse cx="62" cy="114" rx="9" ry="5" fill="#ff8f6b" opacity=".55"/><ellipse cx="134" cy="114" rx="9" ry="5" fill="#ff8f6b" opacity=".55"/>
+<path d="M82 116q16 17 32 0" stroke="#2a1d0a" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+<path d="M58 56q14-22 40-24" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>
+<path d="M172 22l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#fff" opacity=".9"/></svg>`;
+const MAX={p1:30,p2:36,card:6,dab:5},LEN={p1:P1.length,p2:P2.length,card:CARD.length,dab:DAB.length};
+const got=id=>id==='p1'||id==='p2'?S.stars[id].reduce((a,b)=>a+b,0):S.stars[id];
+const nBlanks=k=>SYNS[k].br.reduce((t,b)=>t+b.it.reduce((u,it)=>u+it.slice(1).filter(Array.isArray).length,0),0);
+const nFilled=k=>Object.values(SAVE[k]||{}).filter(v=>String(v).trim()).length;
+function status(id){
+  if(id==='s1'||id==='s2'){const t=nBlanks(id),f=nFilled(id),pc=Math.round(f/t*100);return {pc,lab:f===t?'Complétée':f?'En cours':'À faire',right:`${f} / ${t} repères`}}
+  if(S.done[id])return {pc:100,lab:`Terminé · ${got(id)} ★`,right:`${got(id)} / ${MAX[id]} ★`};
+  const sv=S.saved[id];if(sv){const st=id==='card'?(sv.found||[]).length:id==='dab'?(sv.seq||[]).length:sv.i;const pc=Math.round(st/LEN[id]*100);return {pc,lab:'En cours',right:`étape ${Math.min(st+1,LEN[id])} / ${LEN[id]}`}}
+  return {pc:0,lab:'À faire',right:`${LEN[id]} étapes`};
 }
-function start(id){S.cur={id,i:0,tries:0,phase:'decide'};if(id==='p1'){S.stars.p1=[];S.ret.p1=[]}if(id==='p2'){S.stars.p2=[];S.ret.p2=[]}if(id==='card')S.stars.card=0;if(id==='dab')S.stars.dab=0;
+const ring=(pc,col)=>{const r=34,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 86 86"><circle cx="43" cy="43" r="${r}" fill="none" stroke="#141a3a" stroke-width="9"/>${pc>0?`<circle cx="43" cy="43" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*pc/100} ${c}" transform="rotate(-90 43 43)"/>`:''}<text x="43" y="49" text-anchor="middle" fill="#eef0ff" font-size="17" font-weight="800" font-family="Plus Jakarta Sans,sans-serif">${pc}%</text></svg>`};
+function home(){
+  if(S.cur&&['p1','p2','card','dab'].includes(S.cur.id))S.saved[S.cur.id]=S.cur;
+  S.cur=null;S.nav='home';paintScore();
+  const pct=id=>Math.round(got(id)/MAX[id]*100);
+  const all=Math.round(total()/77*100);
+  const lvl=all>=80?'Expert·e':all>=45?'Confirmé·e':'Débutant·e';
+  const order=['p1','s1','p2','s2'];
+  const next=Object.keys(S.saved)[0]||order.find(k=>k[0]==='s'?status(k).lab!=='Complétée':!S.done[k])||'p1';
+  const started=total()>0||Object.keys(S.saved).length||nFilled('s1')||nFilled('s2');
+  const rows=[['p1','Parcours 1 · Payer en ville'],['card','Bonus · Ma carte bancaire'],['dab','Bonus · Le distributeur'],['s1','Synthèse 1 · Les moyens de paiement'],['p2','Parcours 2 · Déjouer les pièges'],['s2','Synthèse 2 · Se protéger des fraudes']];
+  app.innerHTML=`<section class="dash">
+   <div class="hero2"><h2 id="hi">Salut${S.name?' '+esc(S.name):''} !</h2>
+     <p>Sam a 16 ans et vient de recevoir sa première carte bancaire. Aide-le à faire les bons choix pendant son premier mois : chaque erreur a une conséquence qu'il faudra rattraper.</p>
+     <button class="btn" id="go">${started?'Continuer':'Commencer'} : ${TT[next].split(' · ')[0]} <span aria-hidden="true">→</span></button>${MASCOT}</div>
+   <div class="card perf"><h3>Mes résultats</h3><div class="tot">Score global : ${all} %</div>
+     ${[['p1','Parcours 1'],['p2','Parcours 2'],['card','Bonus carte'],['dab','Distributeur']].map(([k,t])=>`<div class="bar"><span>${pct(k)}%</span><div class="tr"><i style="width:${pct(k)}%"></i></div><b>${t}</b></div>`).join('')}</div>
+   <div class="card rings"><h3>Mes synthèses</h3><div class="ringgrid">
+     <div>${ring(status('s1').pc,'#7ea6ff')}<div>Synthèse 1</div></div><div>${ring(status('s2').pc,'#9b8cff')}<div>Synthèse 2</div></div>
+     <div>${ring(all,'#ffc94d')}<div>Étoiles</div></div><div>${ring(Math.round(Object.keys(S.done).length/4*100),'#5fd0ff')}<div>Parcours finis</div></div></div></div>
+   <div class="card tasks"><h3>Mes missions</h3><div class="thead"><span>Mission</span><span>Statut</span><span>Progression</span></div>
+     ${rows.map(([k,t])=>{const st=status(k),lock=(k==='card'||k==='dab')&&!S.done.p1;return `<button class="row" data-go="${k}" ${lock?'disabled title="Se débloque après le parcours 1"':''}><span>${t}</span><span class="st">${lock?'Verrouillé':st.lab}</span><span class="pg"><span class="tr"><i style="width:${st.pc}%"></i></span>${st.right}</span></button>`}).join('')}</div>
+   <div class="side-col">
+     <div class="card prof"><h3>Mon profil</h3><div class="who"><div class="ava" id="pAva">${esc((S.name||'?').charAt(0).toUpperCase())}</div><div style="flex:1"><label class="small" for="n">Ton prénom</label><input id="n" value="${esc(S.name)}" placeholder="Écris ton prénom" autocomplete="off"></div></div>
+       <div class="lvl">Niveau : <b style="color:var(--ink)">${lvl}</b> · ${total()} étoiles sur 77</div></div>
+     <div class="card"><h3>La carte de Sam</h3><div class="bankc"><div class="top2"><span>Banque Horizon</span><span>Carte de débit</span></div><div class="chip"></div><div class="num">•••• •••• •••• 3456</div><div class="top2"><span>SAM EXEMPLE</span><span>09/29</span></div></div>
+       <button class="btn ghost" id="cardgo" ${S.done.p1?'':'disabled title="Se débloque après le parcours 1"'}>Retrouver ses 6 éléments <span aria-hidden="true">→</span></button><p class="small">Carte fictive.</p></div>
+   </div></section>`;
+  const nm=$('#n');nm.oninput=()=>{S.name=nm.value.trim().slice(0,30);$('#hi').textContent=`Salut${S.name?' '+S.name:''} !`;$('#pAva').textContent=(S.name||'?').charAt(0).toUpperCase();paintScore()};
+  $('#go').onclick=()=>start(next);$('#cardgo').onclick=()=>start('card');
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
+  window.scrollTo(0,0);
+}
+function start(id){if(S.cur&&S.cur.id===id&&!['s1','s2'].includes(id))return;if(S.cur&&['p1','p2','card','dab'].includes(S.cur.id))S.saved[S.cur.id]=S.cur;S.nav=id;paintScore();if(S.saved[id]){S.cur=S.saved[id];delete S.saved[id];({p1:p1Step,p2:p2Step,card:cardGame,dab:dabGame})[id]();window.scrollTo(0,0);return}S.cur={id,i:0,tries:0,phase:'decide'};if(id==='p1'){S.stars.p1=[];S.ret.p1=[]}if(id==='p2'){S.stars.p2=[];S.ret.p2=[]}if(id==='card')S.stars.card=0;if(id==='dab')S.stars.dab=0;
   ({p1:p1Step,p2:p2Step,card:cardGame,dab:dabGame,s1:()=>synth('s1'),s2:()=>synth('s2')})[id]();window.scrollTo(0,0)}
 
 function p1Step(fb=''){
@@ -345,7 +444,7 @@ function cardGame(){
   const H=(k,x,y,w,h)=>`<rect class="hot ${c.found.includes(k)?'found':''}" data-k="${k}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>`;
   app.innerHTML=`${trail(CARD.length,c.found.length,!target)}<div class="panel"><h2>${target?`Clique sur ${target.t}.`:'Bravo, la carte de Sam n\'a plus de secret !'}</h2>
    <div class="cardzone">
-    <svg viewBox="0 0 340 214" role="img" aria-label="Recto de la carte"><rect width="340" height="214" rx="16" fill="#1d3f8f"/><circle cx="300" cy="40" r="60" fill="#2f5bb8"/><text x="22" y="36" font-family="Baloo 2,sans-serif" font-size="20" fill="#fff">Banque Horizon</text>
+    <svg viewBox="0 0 340 214" role="img" aria-label="Recto de la carte"><rect width="340" height="214" rx="16" fill="#1d3f8f"/><circle cx="300" cy="40" r="60" fill="#2f5bb8"/><text x="22" y="36" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="20" fill="#fff">Banque Horizon</text>
      <rect x="28" y="66" width="52" height="40" rx="6" fill="#ffc533"/><path d="M28 86h52M54 66v40M40 76h28M40 96h28" stroke="#c18e00" stroke-width="2"/>
      <text x="28" y="146" font-family="ui-monospace,monospace" font-size="21" fill="#fff" letter-spacing="1">1234 5678 9012 3456</text>
      <text x="28" y="178" font-size="10" fill="#bcd0f5">VALIDE JUSQU'À</text><text x="120" y="180" font-family="ui-monospace,monospace" font-size="16" fill="#fff">09/29</text>
@@ -411,7 +510,7 @@ function synth(key){
   $('#hm2').onclick=home;window.scrollTo(0,0);
 }
 function finish(id){
-  S.done[id]=true;paintScore();
+  S.done[id]=true;S.cur=null;delete S.saved[id];paintScore();
   const max={p1:30,p2:36,card:6,dab:5}[id];const got=id==='p1'||id==='p2'?S.stars[id].reduce((a,b)=>a+b,0):S.stars[id];
   const pct=got/max,badge=pct>=.85?'Expert·e des paiements':pct>=.6?'Bien parti·e':'En apprentissage';
   const list=id==='p1'||id==='p2'?S.ret[id].filter(Boolean):[S.ret[id]];
@@ -422,6 +521,7 @@ function finish(id){
    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn gold" id="hm">Retour au plan des parcours</button><button class="btn ghost" id="re">Recommencer ce parcours</button>${id==='p1'||id==='p2'?'<button class="btn" id="sy">Passer à la synthèse</button>':''}</div></div>`;
   $('#hm').onclick=home;if($('#sy'))$('#sy').onclick=()=>start(id==='p1'?'s1':'s2');$('#re').onclick=()=>start(id);window.scrollTo(0,0);
 }
+document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>{const k=n.dataset.nav;k==='home'?home():start(k)});
 home();
 }
 </script>
