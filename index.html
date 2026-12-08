@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le premier mois de Sam</title>
+<meta name="claude:search" content="Parcours interactif à étapes sur les moyens de paiement pour des élèves de lycée professionnel : on suit Sam qui paie en ville puis déjoue des arnaques sur son téléphone. Chaque mauvais choix ouvre une branche avec sa conséquence. Jeu à étoiles, bonus carte bancaire et distributeur, cartes mentales de synthèse à compléter puis corriger en classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jeu de plateau joyeux mais net, pour des ados de 15 ans en fin de journée
+   IDEA: un plan de ville en carton façon jeu de société, que l'on parcourt case par case
+   PICTURE: la case du lieu en grand (pictogramme dessiné) + le téléphone de Sam au parcours 2
+   COLOUR and TYPE: bleu nuit dominant, jaune pièce d'or, corail pour les erreurs ; Baloo 2 + Nunito
+   LAYOUT: piste d'étapes en haut, scène au centre, réponses en colonne large */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0e1630);--card:light-dark(#ffffff,#18244a);--ink:light-dark(#13213f,#eef1fa);--soft:light-dark(#5a6683,#a9b4d3);--blue:#1d3f8f;--deep:#12306b;--gold:#ffc533;--coral:#e8513f;--line:light-dark(#d9d3c5,#2b3a66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--deep);color:#fff;padding:14px max(4vw,16px);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:clamp(24px,3.4vw,34px)}
+.top .sub{opacity:.8;font-size:14px}
+.top .score{margin-left:auto;background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.star{color:var(--gold)}
+main{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+.btn{border:0;border-radius:14px;padding:12px 20px;min-height:48px;font-weight:800;background:var(--blue);color:#fff;box-shadow:0 4px 0 #0b2357}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #0b2357}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.gold{background:var(--gold);color:#13213f;box-shadow:0 4px 0 #c18e00}
+</style>
+<header class="top">
+  <div><h1>Le premier mois de Sam</h1><div class="sub">Passeport EDUCFI · Les moyens de paiement</div></div>
+  <div class="score" id="score" aria-live="polite"></div>
+</header>
+
+<style>
+.home{display:grid;gap:22px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;background:var(--card);border-radius:24px;padding:clamp(20px,3vw,34px);box-shadow:0 2px 0 var(--line)}
+.hero h2{font-size:clamp(30px,4vw,44px)}
+.hero p{color:var(--soft);max-width:60ch}
+.name{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.name input{font:inherit;font-size:17px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px;flex:1 1 200px}
+.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.route{background:var(--card);border-radius:20px;padding:22px;text-align:left;border:0;box-shadow:0 2px 0 var(--line);display:grid;gap:8px}
+.route h3{font-size:26px}
+.route .tag{font-size:14px;color:var(--soft)}
+.route[disabled]{opacity:.5;cursor:not-allowed}
+.route .done{font-weight:800;color:var(--blue)}
+:root[data-theme=dark] .route .done{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .route .done{color:var(--gold)}}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+</style>
+<main id="app"></main>
+
+<style>
+.trail{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.trail span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--card);border:2px solid var(--line);color:var(--soft)}
+.trail span.on{background:var(--gold);border-color:var(--gold);color:#13213f}
+.trail span.ok{background:var(--blue);border-color:var(--blue);color:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:start}
+.scene{background:var(--deep);color:#fff;border-radius:24px;padding:22px;display:grid;gap:12px;position:relative;overflow:hidden}
+.scene .place{font-family:"Baloo 2",sans-serif;font-size:28px}
+.scene svg.pic{width:100%;height:auto;max-height:230px}
+.scene .ctx{background:rgba(255,255,255,.1);border-radius:14px;padding:12px 14px}
+.panel{background:var(--card);border-radius:24px;padding:22px;display:grid;gap:14px;box-shadow:0 2px 0 var(--line)}
+.panel h2{font-size:clamp(22px,2.6vw,28px)}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 16px;min-height:48px;font-weight:700;display:flex;gap:10px;align-items:center}
+.opt:hover:not([disabled]){border-color:var(--blue)}
+.opt[disabled]{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+.opt.good{border-color:var(--blue);background:var(--blue);color:#fff;opacity:1;text-decoration:none}
+.grid6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.fb{border-radius:16px;padding:14px 16px;animation:pop .25s ease-out}
+.fb.ko{background:light-dark(#fde6e2,#4a1f1c);border-left:6px solid var(--coral)}
+.fb.ok{background:light-dark(#e4ebfa,#1d2f63);border-left:6px solid var(--blue)}
+.fb.mid{background:light-dark(#fff3cf,#4a3b10);border-left:6px solid var(--gold)}
+.fb b{display:block;font-family:"Baloo 2",sans-serif;font-size:20px;margin-bottom:2px}
+.retenir{border:2px dashed var(--gold);border-radius:16px;padding:12px 16px}
+.retenir b{font-family:"Baloo 2",sans-serif}
+@keyframes pop{from{transform:scale(.97);opacity:0}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s}
+@media(max-width:800px){.stage{grid-template-columns:1fr}}
+</style>
+
+<style>
+.phone{width:min(100%,330px);margin:0 auto;background:#0b0f1c;border-radius:38px;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.screen{background:#eef1f7;color:#13213f;border-radius:28px;min-height:420px;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.sbar{display:flex;justify-content:space-between;font-size:13px;font-weight:800;padding:0 6px}
+.from{text-align:center;font-weight:800;font-size:15px;padding:6px 0;border-bottom:1px solid #d6dbe6}
+.from small{display:block;font-weight:400;color:#5a6683}
+.bubble{background:#fff;border-radius:18px 18px 18px 4px;padding:10px 12px;font-size:15px;max-width:92%;box-shadow:0 1px 2px rgba(0,0,0,.08);overflow-wrap:anywhere}
+.notif{background:#fff;border-radius:16px;padding:10px 12px;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.notif .app{font-size:12px;font-weight:800;color:#1d3f8f;text-transform:none}
+.call{flex:1;display:grid;place-items:center;text-align:center;background:linear-gradient(#1d3f8f,#12306b);color:#fff;border-radius:20px;padding:18px}
+.call .who{font-size:20px;font-weight:800}
+.web{background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+.web .url{background:#dfe4ee;padding:6px 10px;font-family:ui-monospace,monospace;font-size:12px;overflow-wrap:anywhere}
+.web .body{padding:12px}
+.decide{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.decide .btn{width:100%}
+.btn.trap{background:var(--coral);box-shadow:0 4px 0 #a32f20}
+</style>
+
+<style>
+.end{display:grid;gap:18px}
+.end .big{font-family:"Baloo 2",sans-serif;font-size:clamp(44px,8vw,72px);line-height:1;color:var(--blue)}
+:root[data-theme=dark] .end .big{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .end .big{color:var(--gold)}}
+.end ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.cardzone{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.cardzone svg{width:100%;height:auto}
+.hot{cursor:pointer;fill:rgba(255,197,51,0);stroke:rgba(255,255,255,.55);stroke-width:2;stroke-dasharray:6 4}
+.hot:hover{fill:rgba(255,197,51,.25)}
+.hot.found{fill:rgba(255,197,51,.45);stroke:var(--gold);stroke-dasharray:none}
+.seq{display:grid;gap:8px;counter-reset:s}
+.seq div{background:var(--blue);color:#fff;border-radius:12px;padding:10px 14px;font-weight:700}
+.note{font-size:13px;color:var(--soft)}
+</style>
+
+<style>
+.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.hub{grid-column:2;grid-row:2;align-self:center;background:var(--deep);color:#fff;border-radius:50%;aspect-ratio:1;display:grid;place-items:center;text-align:center;padding:18px;font-family:"Baloo 2",sans-serif;font-size:clamp(20px,2.4vw,28px);line-height:1.1}
+.br{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 2px 0 var(--line);border-top:6px solid var(--blue)}
+.br h3{font-size:21px;margin-bottom:6px}
+.br p{margin:6px 0;font-size:15.5px;line-height:1.9}
+.br select,.br input{font:inherit;font-size:16px;min-height:38px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:2px 6px;max-width:100%}
+.br input{width:5.5em;text-align:center}
+.br .right{border-color:var(--blue);background:light-dark(#e4ebfa,#1d2f63)}
+.br .wrong{border-color:var(--coral);background:light-dark(#fde6e2,#4a1f1c)}
+.br .fix{border-color:#c18e00;background:light-dark(#fff3cf,#4a3b10)}
+@media(max-width:860px){.map{grid-template-columns:1fr}.hub{grid-column:auto;grid-row:auto;aspect-ratio:auto;border-radius:18px}}
+</style>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=$('#app');
+
+/* ---------- Pictogrammes des lieux ---------- */
+const shop=(roof,label,extra='')=>`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true">
+<rect x="0" y="170" width="320" height="30" fill="#0b2357"/><rect x="40" y="60" width="240" height="115" rx="6" fill="#f4f1ea"/>
+<path d="M30 62h260l-14-34H44z" fill="${roof}"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${30+i*37.1} 62q18.5 22 37.1 0" fill="${i%2?roof:'#fff'}"/>`).join('')}
+<rect x="62" y="96" width="92" height="60" rx="4" fill="#bcd0f5"/><rect x="180" y="96" width="74" height="79" rx="4" fill="#1d3f8f"/><circle cx="242" cy="138" r="4" fill="#ffc533"/>
+<rect x="96" y="8" width="128" height="26" rx="6" fill="#13213f"/><text x="160" y="27" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="17" fill="#ffc533">${label}</text>${extra}</svg>`;
+const PICS={
+ boulangerie:shop('#c8823a','BOULANGERIE','<circle cx="90" cy="130" r="14" fill="#d9a35b"/><ellipse cx="128" cy="134" rx="20" ry="9" fill="#c8823a"/>'),
+ supermarche:shop('#1d3f8f','SUPERMARCHÉ','<rect x="74" y="118" width="22" height="28" fill="#e8513f"/><rect x="100" y="110" width="22" height="36" fill="#ffc533"/><rect x="126" y="124" width="20" height="22" fill="#fff"/>'),
+ sport:shop('#e8513f','SPORT','<path d="M76 140q10-22 30-14l22 8q14 6 4 14H80q-8 0-4-8z" fill="#13213f"/>'),
+ kebab:shop('#d14b2a','SNACK','<path d="M90 104h14l-7 46z" fill="#c8823a"/><rect x="112" y="118" width="34" height="26" rx="4" fill="#fff"/>'),
+ garage:shop('#5a6683','GARAGE','<circle cx="86" cy="146" r="9" fill="#13213f"/><circle cx="130" cy="146" r="9" fill="#13213f"/><path d="M78 140l12-20h30l14 20z" fill="#e8513f"/>'),
+ pote:`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="0" width="320" height="200" fill="#1d3f8f"/><rect x="30" y="30" width="260" height="120" rx="10" fill="#13213f"/><rect x="44" y="44" width="232" height="92" fill="#e8513f" opacity=".85"/><text x="160" y="100" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="28" fill="#fff">CINÉMA</text>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${34+i*32}" y="160" width="24" height="26" rx="6" fill="#ffc533"/>`).join('')}</svg>`,
+ forfait:`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="0" width="320" height="200" fill="#1d3f8f"/><rect x="112" y="18" width="96" height="168" rx="16" fill="#13213f"/><rect x="120" y="34" width="80" height="128" rx="6" fill="#bcd0f5"/><text x="160" y="96" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="22" fill="#13213f">9,99 €</text><text x="160" y="118" text-anchor="middle" font-size="12" fill="#13213f">par mois</text><path d="M232 60a40 40 0 0 1 0 80M250 44a62 62 0 0 1 0 112" stroke="#ffc533" stroke-width="6" fill="none"/></svg>`,
+ entreprise:`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="170" width="320" height="30" fill="#0b2357"/><rect x="70" y="30" width="180" height="145" fill="#f4f1ea"/>${[0,1,2].map(r=>[0,1,2,3].map(c=>`<rect x="${88+c*40}" y="${46+r*36}" width="26" height="22" fill="#bcd0f5"/>`).join('')).join('')}<rect x="140" y="150" width="40" height="25" fill="#1d3f8f"/><rect x="24" y="110" width="40" height="60" rx="4" fill="#ffc533"/><text x="44" y="146" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="22" fill="#13213f">€</text></svg>`,
+ club:`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="0" width="320" height="200" fill="#1d3f8f"/><rect x="0" y="120" width="320" height="80" fill="#2f5bb8"/><rect x="24" y="70" width="70" height="50" fill="none" stroke="#fff" stroke-width="5"/><circle cx="210" cy="150" r="20" fill="#fff"/><path d="M200 140l10 6 10-6M210 146v14" stroke="#13213f" stroke-width="3" fill="none"/><rect x="150" y="18" width="150" height="70" rx="6" fill="#f4f1ea"/><path d="M162 40h120M162 56h80M162 72h50" stroke="#5a6683" stroke-width="3"/><text x="290" y="78" text-anchor="end" font-family="Baloo 2,sans-serif" font-size="14" fill="#e8513f">chèque</text></svg>`,
+ web:`<svg class="pic" viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="0" width="320" height="200" fill="#1d3f8f"/><rect x="30" y="20" width="260" height="150" rx="10" fill="#f4f1ea"/><rect x="30" y="20" width="260" height="24" rx="10" fill="#13213f"/><circle cx="46" cy="32" r="4" fill="#e8513f"/><circle cx="60" cy="32" r="4" fill="#ffc533"/><path d="M90 70h40l10 14v60H80V84z" fill="#e8513f"/><path d="M100 70q10 14 20 0" stroke="#13213f" stroke-width="3" fill="none"/><rect x="170" y="74" width="96" height="14" fill="#5a6683"/><rect x="170" y="98" width="60" height="14" fill="#5a6683"/><rect x="170" y="124" width="80" height="26" rx="6" fill="#ffc533"/><text x="210" y="142" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="14" fill="#13213f">35 €</text><rect x="120" y="172" width="80" height="20" fill="#13213f"/></svg>`
+};
+
+/* ---------- Parcours 1 : payer en ville ---------- */
+const M=['Espèces','Carte + code','Sans contact','Chèque','Virement','Prélèvement'];
+const mo=(ok,partial,fb)=>M.map((t,i)=>({t,r:ok.includes(i)?'ok':partial.includes(i)?'mid':'ko',f:fb[i]}));
+const P1=[
+{lieu:'La boulangerie',pic:'boulangerie',ctx:'Sam achète un pain au chocolat à 1,30 €. Sur la vitre de la caisse, une affiche indique : « Carte bancaire acceptée à partir de 5 € ».',q:'Comment Sam peut-il payer son pain au chocolat ?',grid:1,
+ opts:mo([0],[],['Parfait : Sam tend une pièce de 2 € et récupère sa monnaie.','Refusé : la boulangère rappelle que la carte n\'est acceptée qu\'à partir de 5 €.','Refusé : le sans contact reste un paiement par carte, et l\'affiche fixe un minimum de 5 €.','La boulangère refuse : un commerçant n\'est pas obligé d\'accepter les chèques, et pour 1,30 €…','Sam n\'a pas le RIB de la boulangerie, et le virement n\'arriverait pas tout de suite.','Un prélèvement sert aux paiements réguliers avec une autorisation signée : rien à voir ici.']),
+ ret:'Les billets et les pièces sont les seuls moyens de paiement à avoir « cours légal » : le commerçant ne peut pas les refuser (sauf exceptions).'},
+{lieu:'Le supermarché',pic:'supermarche',ctx:'Sam fait quelques courses pour 23,40 €. La file d\'attente est longue derrière lui.',q:'Quel moyen de paiement permet à Sam de payer le plus rapidement ?',grid:1,
+ opts:mo([2],[0,1],['Ça marche, mais compter la monnaie prend du temps avec toute cette file derrière.','Ça marche, mais il y avait plus rapide : sous 50 €, pas besoin de taper son code.','Bip, c\'est payé en deux secondes : sous 50 €, le sans contact ne demande pas de code.','La caissière accepte rarement les chèques, et le remplir prend du temps.','Impossible en caisse : il faudrait le RIB du magasin.','Impossible en caisse : un prélèvement demande un mandat signé à l\'avance.']),
+ ret:'Le sans contact fonctionne par simple rapprochement de la carte ou du téléphone, sans code jusqu\'à 50 € par achat.'},
+{lieu:'Le magasin de sport',pic:'sport',ctx:'Sam a trouvé des baskets à 75 €. Il approche sa carte du terminal… qui affiche : « Insérez votre carte ».',q:'Pourquoi le terminal demande-t-il d\'insérer la carte ?',
+ opts:[{t:'La carte de Sam est bloquée',r:'ko',f:'Non : si elle était bloquée, le paiement serait refusé, même avec le code.'},{t:'Au-dessus de 50 €, il faut s\'identifier avec son code',r:'ok',f:'Exactement : Sam insère sa carte, tape son code en cachant le clavier, et c\'est payé.'},{t:'Le magasin n\'accepte pas le sans contact',r:'ko',f:'Le terminal a bien détecté la carte : le problème vient du montant.'},{t:'Sam n\'a plus assez d\'argent sur son compte',r:'ko',f:'Dans ce cas, le paiement serait refusé : ici, le terminal demande seulement autre chose.'}],
+ ret:'Au-delà de 50 €, le paiement sans contact demande une authentification : code, empreinte ou reconnaissance faciale.'},
+{lieu:'Le snack',pic:'kebab',ctx:'Sam veut payer son kebab à 8 € avec sa tirelire : 80 pièces de 10 centimes.',q:'Le vendeur a-t-il le droit de refuser ces pièces ?',
+ opts:[{t:'Oui, il peut refuser',r:'ok',f:'Bien vu : un commerçant n\'est pas obligé d\'accepter un paiement de plus de 50 pièces.'},{t:'Non, les pièces ont cours légal, il doit les accepter',r:'ko',f:'Presque : les pièces ont cours légal… mais avec une exception, et Sam est dedans. Compte les pièces !'}],
+ ret:'Exception au cours légal : un commerçant peut refuser un paiement de plus de 50 pièces.'},
+{lieu:'Le garage',pic:'garage',ctx:'Sam (avec ses parents) achète un scooter d\'occasion à 1 400 € chez un garagiste.',q:'Quel moyen de paiement est interdit ici ?',grid:1,
+ opts:M.map((t,i)=>({t,r:i===0?'ok':'ko',f:i===0?'Oui : il est interdit de payer en espèces un professionnel pour plus de 1 000 €.':`Non, ${t.toLowerCase()} est possible pour cet achat. Cherche le moyen qui a une limite à 1 000 € avec un professionnel.`})),
+ ret:'Il est interdit de payer en espèces un professionnel pour une somme supérieure à 1 000 €.'},
+{lieu:'La sortie ciné',pic:'pote',ctx:'Yanis a avancé la place de cinéma de Sam : 12 €. Il aimerait récupérer son argent ce soir.',q:'Comment Sam peut-il rembourser Yanis ce soir ?',grid:1,
+ opts:mo([0,4],[],['Simple et immédiat, si Sam a 12 € sur lui.','Pas possible : on ne paie pas un ami avec un terminal de carte.','Pas possible : il faudrait que Yanis ait un terminal de paiement.','Yanis devra déposer le chèque à la banque, et l\'argent n\'arrivera pas ce soir.','Avec le RIB de Yanis, un virement instantané arrive en quelques secondes (attention : il est parfois payant).','Un prélèvement demande une autorisation signée : beaucoup trop lourd pour 12 €.']),
+ ret:'Le virement instantané est exécuté immédiatement. Pour faire un virement, il faut les coordonnées bancaires (RIB) du bénéficiaire.'},
+{lieu:'Le forfait téléphone',pic:'forfait',ctx:'Sam souscrit un forfait à 9,99 € par mois. Si Sam dépasse son forfait, la facture augmente. L\'opérateur doit être payé automatiquement chaque mois.',q:'Quel moyen de paiement convient à cet abonnement ?',grid:1,
+ opts:mo([5],[],['Il faudrait aller payer en boutique chaque mois : pas automatique.','Il faudrait payer à la main chaque mois : pas automatique.','Le sans contact se fait en magasin, à chaque achat : pas automatique.','Envoyer un chèque chaque mois ? Lent, et rien d\'automatique.','Un virement permanent a un montant fixe : il ne suit pas la facture quand elle augmente.','Oui : Sam signe un mandat, et l\'opérateur prélève chaque mois le montant de la facture, même s\'il varie.']),
+ ret:'Le prélèvement récurrent : le créancier retire l\'argent à date fixe, avec un montant qui peut varier. Il doit annoncer le montant avant de prélever.'},
+{lieu:'L\'entreprise de PFMP',pic:'entreprise',ctx:'L\'entreprise où Sam fait sa PFMP va lui verser sa gratification sur son compte. La secrétaire lui demande un document.',q:'Quel document Sam doit-il donner ?',
+ opts:[{t:'Son code de carte bancaire',r:'ko',f:'Jamais ! Le code est secret, personne ne doit le connaître, même une entreprise.'},{t:'Son RIB',r:'ok',f:'Oui : avec le RIB de Sam, l\'entreprise peut lui faire un virement.'},{t:'Une photo recto verso de sa carte',r:'ko',f:'Surtout pas : avec ces informations, on peut payer à la place de Sam sur internet.'},{t:'Un chèque signé',r:'ko',f:'Un chèque sert à payer quelqu\'un, pas à recevoir de l\'argent.'}],
+ ret:'Pour recevoir un virement, le bénéficiaire donne son RIB au payeur. C\'est le payeur qui fait le virement.'},
+{lieu:'Le club de foot',pic:'club',ctx:'Le club demande 120 € pour l\'inscription, par chèque. Sam, un peu fatigué, écrit « 120 € » en chiffres et « cent dix euros » en lettres.',q:'Quel montant sera payé au club ?',
+ opts:[{t:'120 €, les chiffres sont plus clairs',r:'ko',f:'Non : en cas de différence, ce n\'est pas les chiffres qui comptent. Le club risque de ne recevoir que…'},{t:'110 €, c\'est le montant en lettres qui compte',r:'ok',f:'Exactement : le montant en lettres l\'emporte. Sam doit refaire un chèque correct.'},{t:'Rien, le chèque est automatiquement annulé',r:'ko',f:'Pas automatiquement : la banque applique une règle précise pour choisir le montant.'}],
+ ret:'Sur un chèque, il faut tout remplir : montant en chiffres et en lettres, bénéficiaire, lieu, date et signature. En cas de différence, c\'est le montant en lettres qui compte.'},
+{lieu:'Le site de vêtements',pic:'web',ctx:'Sam commande un sweat à 35 € sur un site connu, dont il a tapé l\'adresse lui-même. Le site affiche un cadenas et une adresse en « https ».',q:'Quelles informations Sam doit-il saisir pour payer ?',
+ opts:[{t:'Son code confidentiel à 4 chiffres',r:'ko',f:'Jamais sur internet ! Le code à 4 chiffres sert uniquement en magasin et au distributeur.'},{t:'Le numéro de carte, la date d\'expiration et le cryptogramme, puis valider dans l\'appli de sa banque',r:'ok',f:'C\'est ça : la validation dans l\'appli (ou par SMS) prouve que c\'est bien Sam qui paie.'},{t:'Son RIB et son code',r:'ko',f:'Le code ne se donne jamais, et le RIB ne sert pas à payer un achat en ligne.'},{t:'Une photo de sa carte',r:'ko',f:'Jamais : une photo de carte, c\'est offrir ses données à n\'importe qui.'}],
+ ret:'Achat en ligne : vérifier le cadenas et le « https », ne jamais saisir son code à 4 chiffres, valider le paiement dans l\'appli de sa banque.'}
+];
+
+/* ---------- Parcours 2 : déjouer les pièges ---------- */
+const P2=[
+{ctx:'Sam n\'attend aucun colis.',kind:'sms',from:'+33 7 52 18 04 61',body:'ColisFlash : votre colis est bloqué au dépôt. Réglez 1,99 € de frais de réexpédition ici : colisflash-livraison.info',trap:1,
+ clues:['Le montant de 1,99 € est trop élevé','Un lien vers un site inconnu, pour un colis que Sam n\'attend pas','Le message est trop court'],ci:1,
+ cons:'Sam a saisi les données de sa carte pour payer 1,99 €. Deux jours plus tard, son appli affiche trois paiements de 249 € sur un site inconnu.',
+ rec:['Supprimer le SMS et attendre','Faire opposition tout de suite et prévenir sa banque','Répondre au SMS pour réclamer son argent'],ri:1,
+ ret:'Ne jamais cliquer sur un lien reçu par SMS ou courriel douteux. Le petit montant sert à récupérer les données de la carte.'},
+{ctx:'Sam vient de payer ses courses : 23,40 € au supermarché.',kind:'notif',from:'Banque Horizon',body:'Paiement de 23,40 € accepté chez SuperMarché.',trap:0,
+ clues:['La notification vient d\'une appli','Le montant et le magasin correspondent à son achat, et on ne lui demande rien','Le montant est petit'],ci:1,
+ ret:'Vérifier régulièrement ses comptes : chaque paiement doit correspondre à un achat que l\'on a vraiment fait.'},
+{ctx:'Le téléphone de Sam sonne.',kind:'call',from:'Banque Horizon ?',body:'« Bonjour, service fraude de votre banque. Un paiement suspect est en cours. Pour l\'annuler, donnez-moi le code que vous allez recevoir par SMS. »',trap:1,
+ clues:['Le conseiller parle trop vite','Une banque ne demande jamais un code reçu par SMS','Le numéro n\'est pas masqué'],ci:1,
+ cons:'Le code servait à valider un paiement de 600 € au nom de Sam. Le faux conseiller a raccroché.',
+ rec:['Raccrocher, puis appeler soi-même le numéro de sa banque (au dos de la carte) pour faire opposition','Rappeler le numéro qui vient d\'appeler','Attendre le relevé de fin de mois'],ri:0,
+ ret:'Ta banque ne te demandera jamais un code par téléphone. En cas de doute : raccrocher et appeler soi-même le numéro officiel.'},
+{ctx:'Sam est en train d\'acheter des baskets à 59,90 € sur le site SneakZone.',kind:'notif',from:'Banque Horizon',body:'Validez-vous le paiement de 59,90 € chez SneakZone ?  [Valider]  [Refuser]',trap:0,
+ clues:['Sam est en train de faire cet achat : même site, même montant','La notification a un bouton « Valider »','SneakZone est un site connu'],ci:0,
+ ret:'La validation dans l\'appli bancaire protège Sam : il confirme seulement les achats qu\'il est en train de faire.'},
+{ctx:'Sam regarde une série sur son canapé. Il n\'achète rien.',kind:'notif',from:'Banque Horizon',body:'Validez-vous le paiement de 59,90 € chez SneakZone ?  [Valider]  [Refuser]',trap:1,
+ clues:['Sam n\'est en train de rien acheter','Le montant est trop élevé','Le message arrive le soir'],ci:0,
+ cons:'Sam a validé sans lire. Quelqu\'un qui possède les données de sa carte vient d\'acheter des baskets avec son argent.',
+ rec:['Faire opposition tout de suite : ses données de carte ont été volées','Valider les prochaines aussi, ce sera remboursé','Désinstaller l\'appli de la banque'],ri:0,
+ ret:'Même message, autre situation : une demande de validation pour un achat que l\'on ne fait pas signifie que ses données de carte sont utilisées par quelqu\'un d\'autre.'},
+{ctx:'Sam reçoit un message privé sur un réseau social.',kind:'sms',from:'@cash.facile.2026',body:'Gagne 300 € en 1 jour 💸 Tu encaisses un chèque sur ton compte et tu nous renvoies 250 € par virement. Écris-moi vite !',trap:1,
+ clues:['Les émojis','On lui propose de l\'argent facile pour faire passer de l\'argent par son compte','Le chèque est trop gros'],ci:1,
+ cons:'Le chèque était volé : la banque le rejette et retire 300 € du compte de Sam. Les 250 € envoyés sont perdus, et Sam peut être poursuivi.',
+ rec:['Prévenir sa banque et porter plainte','Recommencer avec un autre chèque','Ne rien dire à personne'],ri:0,
+ ret:'Ne jamais encaisser un chèque pour le compte de quelqu\'un d\'autre : c\'est la « fraude à la mule ».'},
+{ctx:'Sam paie un jeu vidéo en ligne. Une fenêtre s\'ouvre.',kind:'web',from:'paiement-securise-jeux.net',body:'Pour finaliser votre achat, saisissez votre code confidentiel à 4 chiffres : [ _ _ _ _ ]',trap:1,
+ clues:['La fenêtre est mal présentée','On ne saisit jamais son code à 4 chiffres sur internet','Le jeu est trop cher'],ci:1,
+ cons:'Avec le numéro de carte et le code, l\'escroc peut maintenant fabriquer une fausse carte et retirer de l\'argent.',
+ rec:['Faire opposition tout de suite','Changer de jeu','Fermer la fenêtre et oublier'],ri:0,
+ ret:'Le code confidentiel ne se tape qu\'en magasin ou au distributeur, jamais sur internet.'},
+{ctx:'Un numéro inconnu écrit à Sam.',kind:'sms',from:'+33 6 41 77 90 02',body:'Wesh c Yanis, j\'ai cassé mon tel, c mon nouveau num. Tu peux m\'envoyer 80 € en virement instantané ? C urgent, je te rends demain',trap:1,
+ clues:['Un nouveau numéro, une urgence et une demande d\'argent','Yanis écrit en abrégé','80 €, ce n\'est pas beaucoup'],ci:0,
+ cons:'Le virement instantané est parti. Le vrai Yanis n\'a jamais changé de numéro : l\'argent est perdu.',
+ rec:['Appeler Yanis sur son ancien numéro, prévenir sa banque et porter plainte','Renvoyer 80 € pour vérifier','Bloquer Yanis'],ri:0,
+ ret:'Avant d\'envoyer de l\'argent à un « nouveau numéro », vérifier en appelant la personne sur le numéro que l\'on connaît.'},
+{ctx:'Sam signe sa convention de PFMP dans l\'entreprise, en face de la secrétaire.',kind:'sms',from:'Entreprise de PFMP',body:'« Pour verser votre gratification, pouvez-vous nous transmettre votre RIB ? »',trap:0,
+ clues:['La secrétaire est polie','Le RIB sert à recevoir un virement, la demande vient d\'une entreprise connue de Sam','Tout le monde donne son RIB'],ci:1,
+ ret:'Donner son RIB à une personne de confiance permet de recevoir un virement. Mais on limite sa diffusion aux personnes de confiance.'},
+{ctx:'Sam vend sa console 250 € sur un site d\'annonces.',kind:'sms',from:'Acheteur',body:'Ma secrétaire t\'a envoyé un chèque de 400 € par erreur 😅 Tu peux me rembourser les 150 € en trop par virement ?',trap:1,
+ clues:['L\'acheteur a une secrétaire','Un chèque plus élevé que le prix, et une demande de rembourser la différence','Le chèque est un vieux moyen de paiement'],ci:1,
+ cons:'Le chèque de 400 € était sans provision : il est rejeté. Sam a perdu les 150 € envoyés… et sa console.',
+ rec:['Prévenir sa banque et porter plainte','Envoyer la console quand même','Attendre un autre chèque'],ri:0,
+ ret:'Quand on reçoit un chèque : vérifier qui paie et ne jamais rembourser un « trop-perçu » avant que le chèque soit encaissé pour de bon.'},
+{ctx:'Sam retire 40 € au distributeur, dans la rue.',kind:'call',from:'Un inconnu, derrière Sam',body:'« Votre carte a l\'air coincée ! Retapez votre code, je vais vous aider à la récupérer. »',trap:1,
+ clues:['Un inconnu détourne l\'attention de Sam et regarde son code','L\'inconnu est gentil','Le distributeur est vieux'],ci:0,
+ cons:'Pendant que Sam retapait son code, l\'inconnu l\'a vu. Sa carte a disparu quelques minutes plus tard.',
+ rec:['Faire opposition immédiatement (numéro affiché sur le distributeur ou au dos de la carte)','Attendre le lendemain que l\'agence ouvre','Chercher l\'inconnu'],ri:0,
+ ret:'Au distributeur : cacher le clavier avec sa main, ne pas se laisser distraire par un inconnu, préférer les distributeurs à l\'intérieur des agences.'},
+{ctx:'Sam a tapé lui-même l\'adresse d\'un site de vêtements connu.',kind:'web',from:'https://www.mode-sport.fr  🔒',body:'Panier : 1 sweat — 35 €. Mentions légales et conditions générales de vente en bas de page. Paiement : numéro de carte, date, cryptogramme.',trap:0,
+ clues:['Le site est joli','Adresse tapée par Sam, cadenas et https, mentions légales présentes','Le sweat n\'est pas cher'],ci:1,
+ ret:'Un site sûr : adresse vérifiée, cadenas, « https », mentions légales et conditions générales de vente.'}
+];
+
+/* ---------- Bonus ---------- */
+const CARD=[{k:'puce',t:'la puce électronique'},{k:'num',t:'le numéro de carte'},{k:'nom',t:'le nom du titulaire'},{k:'exp',t:'la date d\'expiration'},{k:'sig',t:'la zone de signature'},{k:'cvv',t:'le cryptogramme visuel'}];
+const DAB=['Insérer sa carte dans le distributeur','Taper son code en cachant le clavier avec sa main','Choisir le montant à retirer','Reprendre sa carte','Prendre les billets'];
+
+/* ---------- État ---------- */
+const S={name:'',stars:{p1:[],p2:[],card:0,dab:0},done:{},ret:{p1:[],p2:[]},cur:null};
+const total=()=>S.stars.p1.reduce((a,b)=>a+b,0)+S.stars.p2.reduce((a,b)=>a+b,0)+S.stars.card+S.stars.dab;
+const paintScore=()=>{$('#score').innerHTML=`${S.name?esc(S.name)+' · ':''}<span class="star">★</span> ${total()}`};
+const trail=(n,i,done)=>`<div class="trail" aria-label="Étape ${i+1} sur ${n}">${Array.from({length:n},(_,k)=>`<span class="${k<i||done?'ok':k===i?'on':''}">${k+1}</span>`).join('')}</div>`;
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+
+function home(){
+  S.cur=null;paintScore();
+  const r=(id,t,tag,lock,max)=>{const got=id==='p1'||id==='p2'?S.stars[id].reduce((a,b)=>a+b,0):S.stars[id];
+    return `<button class="route" data-go="${id}" ${lock?'disabled':''}><h3>${t}</h3><span class="tag">${tag}</span>${S.done[id]?`<span class="done">Terminé · ${got} / ${max} ★</span>`:lock?'<span class="tag">Se débloque après « Payer en ville »</span>':''}</button>`};
+  app.innerHTML=`<div class="home">
+   <section class="hero"><div><h2>Sam a 16 ans et reçoit sa première carte bancaire.</h2>
+    <p>Accompagne Sam pendant son premier mois. À chaque étape, fais le bon choix : un mauvais choix a des conséquences, et il faudra les rattraper avant d'avancer. Chaque bonne réponse du premier coup rapporte 3 étoiles. Après chaque parcours, complète la carte mentale de synthèse.</p>
+    <form class="name" id="f"><input id="n" placeholder="Écris ton prénom" value="${esc(S.name)}" autocomplete="off" aria-label="Ton prénom"><button class="btn gold">C'est parti</button></form></div>
+    ${PICS.supermarche}</section>
+   <div class="routes">
+    ${r('p1','Parcours 1 · Payer en ville','10 étapes : boulangerie, magasin, garage, club de foot…',0,30)}
+    ${r('p2','Parcours 2 · Déjouer les pièges','12 messages arrivent sur le téléphone de Sam : piège ou pas ?',0,36)}
+    ${r('card','Bonus · Ma carte bancaire','Retrouve les 6 éléments de la carte de Sam.',!S.done.p1,6)}
+    ${r('dab','Bonus · Le distributeur','Remets dans l\'ordre les étapes d\'un retrait.',!S.done.p1,5)}
+    <button class="route" data-go="s1"><h3>Synthèse 1 · Les moyens de paiement</h3><span class="tag">Après le parcours 1 : complète la carte mentale, nous la corrigerons ensemble.</span></button>
+    <button class="route" data-go="s2"><h3>Synthèse 2 · Se protéger des fraudes</h3><span class="tag">Après le parcours 2 : complète la carte mentale, nous la corrigerons ensemble.</span></button>
+   </div>
+   <p class="note">Situations, banques, sites et numéros de cette page sont inventés pour l'exercice.</p></div>`;
+  $('#f').onsubmit=e=>{e.preventDefault();S.name=$('#n').value.trim().slice(0,30);paintScore();$('[data-go="'+(S.done.p1?'p2':'p1')+'"]').focus()};
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.name=$('#n').value.trim().slice(0,30)||S.name;start(b.dataset.go)});
+}
+function start(id){S.cur={id,i:0,tries:0,phase:'decide'};if(id==='p1'){S.stars.p1=[];S.ret.p1=[]}if(id==='p2'){S.stars.p2=[];S.ret.p2=[]}if(id==='card')S.stars.card=0;if(id==='dab')S.stars.dab=0;
+  ({p1:p1Step,p2:p2Step,card:cardGame,dab:dabGame,s1:()=>synth('s1'),s2:()=>synth('s2')})[id]();window.scrollTo(0,0)}
+
+function p1Step(fb=''){
+  const c=S.cur,st=P1[c.i];paintScore();
+  app.innerHTML=`${trail(P1.length,c.i,false)}<div class="stage">
+   <div class="scene"><div class="place">${st.lieu}</div>${PICS[st.pic]}<div class="ctx">${st.ctx}</div></div>
+   <div class="panel"><h2>${st.q}</h2><div class="opts ${st.grid?'grid6':''}" id="o">${st.opts.map((o,k)=>`<button class="opt" data-k="${k}" ${c.off&&c.off.includes(k)?'disabled':''}>${o.t}</button>`).join('')}</div><div id="fb">${fb}</div></div></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const o=st.opts[+b.dataset.k];
+    if(o.r==='ko'){c.tries++;(c.off=c.off||[]).push(+b.dataset.k);
+      p1Step(`<div class="fb ko"><b>Conséquence</b>${o.f}<br><em>Essaie une autre réponse.</em></div>`);$('#o').classList.add('shake');return}
+    const s=Math.max(1,(o.r==='mid'?2:3)-c.tries);S.stars.p1[c.i]=s;S.ret.p1.push(st.ret);
+    app.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('good');paintScore();
+    $('#fb').innerHTML=`<div class="fb ${o.r==='mid'?'mid':'ok'}"><b>${o.r==='mid'?'Possible… mais pas le meilleur choix':'Bien joué !'} <span class="star">${starTxt(s)}</span></b>${o.f}</div>
+     <div class="retenir"><b>À retenir</b><br>${st.ret}</div><button class="btn gold" id="nx">${c.i<P1.length-1?'Étape suivante':'Voir mon bilan'}</button>`;
+    $('#nx').focus();$('#nx').onclick=()=>{c.i++;c.tries=0;c.off=[];c.i<P1.length?p1Step():finish('p1')}});
+}
+
+function phone(m){
+  const t='17:42';let inner='';
+  if(m.kind==='sms')inner=`<div class="from">${esc(m.from)}<small>Message</small></div><div class="bubble">${esc(m.body)}</div>`;
+  if(m.kind==='notif')inner=`<div style="height:40px"></div><div class="notif"><div class="app">${esc(m.from)} · maintenant</div>${esc(m.body)}</div>`;
+  if(m.kind==='call')inner=`<div class="call"><div><div class="who">${esc(m.from)}</div><p>${esc(m.body)}</p></div></div>`;
+  if(m.kind==='web')inner=`<div class="web"><div class="url">${esc(m.from)}</div><div class="body">${esc(m.body)}</div></div>`;
+  return `<div class="phone"><div class="screen"><div class="sbar"><span>${t}</span><span>4G ▮▮▮</span></div>${inner}</div></div>`;
+}
+function p2Step(){
+  const c=S.cur,m=P2[c.i];paintScore();
+  let right='';
+  if(c.phase==='decide')right=`<h2>Piège ou message fiable ?</h2><p>Lis bien la situation de Sam et le message, puis décide.</p><div class="decide"><button class="btn" id="ok">Je fais confiance</button><button class="btn trap" id="tr">C'est un piège</button></div>`;
+  if(c.phase==='clue')right=`${c.msg}<h2>Quel indice permet de le savoir ?</h2><div class="opts">${m.clues.map((t,k)=>`<button class="opt" data-k="${k}">${esc(t)}</button>`).join('')}</div>`;
+  if(c.phase==='rec')right=`<div class="fb ko"><b>Conséquence</b>${esc(m.cons)}</div><h2>Que doit faire Sam maintenant ?</h2><div class="opts">${m.rec.map((t,k)=>`<button class="opt" data-k="${k}">${esc(t)}</button>`).join('')}</div>`;
+  if(c.phase==='end')right=`${c.msg}<div class="retenir"><b>À retenir</b><br>${esc(m.ret)}</div><button class="btn gold" id="nx">${c.i<P2.length-1?'Message suivant':'Voir mon bilan'}</button>`;
+  app.innerHTML=`${trail(P2.length,c.i,false)}<div class="stage"><div class="scene"><div class="place">Le téléphone de Sam</div><div class="ctx">${esc(m.ctx)}</div>${phone(m)}</div><div class="panel" id="pn">${right}</div></div>`;
+  const pts=n=>{S.stars.p2[c.i]=(S.stars.p2[c.i]||0)+n;paintScore()};
+  if(c.phase==='decide'){const dec=trap=>{
+      if(trap==!!m.trap){pts(2);c.msg=`<div class="fb ok"><b>Bonne décision !</b>${m.trap?'C\'était bien un piège.':'Ce message est fiable.'}</div>`;c.phase='clue'}
+      else if(m.trap){c.phase='rec'}
+      else{c.msg=`<div class="fb mid"><b>Ici, pas de piège</b>Être prudent, c'est bien, mais ce message est fiable. Cherche pourquoi.</div>`;c.phase='clue'}
+      p2Step()};
+    $('#ok').onclick=()=>dec(false);$('#tr').onclick=()=>dec(true)}
+  if(c.phase==='clue')app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
+      if(k===m.ci){pts(1);c.msg=`<div class="fb ok"><b>Exactement <span class="star">★</span></b>${esc(m.clues[m.ci])}.</div>`}
+      else c.msg=`<div class="fb mid"><b>Pas tout à fait</b>Le bon indice : ${esc(m.clues[m.ci])}.</div>`;
+      c.phase='end';p2Step()});
+  if(c.phase==='rec')app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
+      if(k===m.ri){pts(1);c.msg=`<div class="fb mid"><b>Sam s'est fait piéger… mais a bien réagi <span class="star">★</span></b>${esc(m.rec[m.ri])}. Le bon indice à repérer : ${esc(m.clues[m.ci].charAt(0).toLowerCase()+m.clues[m.ci].slice(1))}.</div>`;c.phase='end';p2Step()}
+      else{b.disabled=true;let r=$('#rf');if(!r){r=document.createElement('div');r.id='rf';$('#pn').appendChild(r)}r.innerHTML=`<div class="fb ko"><b>Ça ne règle rien</b>Pendant ce temps, l'escroc continue. Choisis une autre réaction.</div>`}});
+  if(c.phase==='end'){S.ret.p2[c.i]=m.ret;S.stars.p2[c.i]=S.stars.p2[c.i]||0;$('#nx').focus();$('#nx').onclick=()=>{c.i++;c.phase='decide';c.msg='';c.i<P2.length?p2Step():finish('p2')}}
+}
+
+function cardGame(){
+  const c=S.cur;c.found=c.found||[];c.miss=c.miss||0;const target=CARD[c.found.length];paintScore();
+  const H=(k,x,y,w,h)=>`<rect class="hot ${c.found.includes(k)?'found':''}" data-k="${k}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>`;
+  app.innerHTML=`${trail(CARD.length,c.found.length,!target)}<div class="panel"><h2>${target?`Clique sur ${target.t}.`:'Bravo, la carte de Sam n\'a plus de secret !'}</h2>
+   <div class="cardzone">
+    <svg viewBox="0 0 340 214" role="img" aria-label="Recto de la carte"><rect width="340" height="214" rx="16" fill="#1d3f8f"/><circle cx="300" cy="40" r="60" fill="#2f5bb8"/><text x="22" y="36" font-family="Baloo 2,sans-serif" font-size="20" fill="#fff">Banque Horizon</text>
+     <rect x="28" y="66" width="52" height="40" rx="6" fill="#ffc533"/><path d="M28 86h52M54 66v40M40 76h28M40 96h28" stroke="#c18e00" stroke-width="2"/>
+     <text x="28" y="146" font-family="ui-monospace,monospace" font-size="21" fill="#fff" letter-spacing="1">1234 5678 9012 3456</text>
+     <text x="28" y="178" font-size="10" fill="#bcd0f5">VALIDE JUSQU'À</text><text x="120" y="180" font-family="ui-monospace,monospace" font-size="16" fill="#fff">09/29</text>
+     <text x="28" y="200" font-family="ui-monospace,monospace" font-size="15" fill="#fff">SAM EXEMPLE</text>
+     ${H('puce',20,60,68,52)}${H('num',20,124,300,30)}${H('exp',22,162,160,24)}${H('nom',20,187,170,22)}</svg>
+    <svg viewBox="0 0 340 214" role="img" aria-label="Verso de la carte"><rect width="340" height="214" rx="16" fill="#1d3f8f"/><rect y="28" width="340" height="40" fill="#13213f"/>
+     <rect x="24" y="92" width="210" height="36" fill="#f4f1ea"/><path d="M34 116q20-18 34 0t30-4" stroke="#13213f" stroke-width="2" fill="none"/><rect x="240" y="92" width="64" height="36" fill="#fff"/><text x="272" y="116" text-anchor="middle" font-family="ui-monospace,monospace" font-size="16" fill="#13213f">123</text>
+     <text x="24" y="162" font-size="12" fill="#bcd0f5">Perte ou vol : faites opposition</text><text x="24" y="180" font-size="12" fill="#bcd0f5">au numéro donné par votre banque.</text>
+     ${H('sig',18,86,220,48)}${H('cvv',236,86,74,48)}</svg>
+   </div><div id="fb"></div>${target?'':`<button class="btn gold" id="nx">Voir mon bilan</button>`}
+   <p class="note">Carte fictive.</p></div>`;
+  if(!target){S.stars.card=Math.max(0,6-c.miss);S.ret.card='Carte bancaire : signer au dos dès réception, ne jamais garder son code avec sa carte, faire opposition rapidement en cas de perte ou de vol.';$('#nx').onclick=()=>finish('card');paintScore();return}
+  app.querySelectorAll('.hot').forEach(h=>h.onclick=()=>{
+    if(h.dataset.k===target.k){c.found.push(target.k);cardGame()}
+    else{c.miss++;$('#fb').innerHTML=`<div class="fb ko"><b>Pas là</b>Ce n'est pas ${esc(target.t)}. Observe bien la carte.</div>`}});
+}
+
+function dabGame(){
+  const c=S.cur;c.seq=c.seq||[];c.miss=c.miss||0;c.mix=c.mix||[3,1,4,0,2];paintScore();
+  const ok=k=>{const n=c.seq.length;if(n===0)return k===0;if(n===1)return k===1||k===2;if(n===2)return (c.seq[1]===1&&k===2)||(c.seq[1]===2&&k===1);return k===n};
+  const doneAll=c.seq.length===DAB.length;
+  app.innerHTML=`${trail(DAB.length,c.seq.length,doneAll)}<div class="stage"><div class="panel"><h2>${doneAll?'Retrait réussi !':'Clique sur les étapes dans l\'ordre du retrait.'}</h2>
+   <div class="opts">${c.mix.map(k=>`<button class="opt" data-k="${k}" ${c.seq.includes(k)?'disabled':''}>${DAB[k]}</button>`).join('')}</div><div id="fb"></div></div>
+   <div class="panel"><h3>Ton retrait</h3><div class="seq">${c.seq.map((k,i)=>`<div>${i+1}. ${DAB[k]}</div>`).join('')||'<p class="note">Les étapes s\'afficheront ici.</p>'}</div>
+   ${doneAll?`<p class="note">Selon les distributeurs, le code est demandé avant ou après le montant.</p><button class="btn gold" id="nx">Voir mon bilan</button>`:''}</div></div>`;
+  if(doneAll){S.stars.dab=Math.max(0,5-c.miss);S.ret.dab='Au distributeur : carte, code caché par la main, montant, reprendre sa carte, puis les billets.';$('#nx').onclick=()=>finish('dab');paintScore();return}
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
+    if(ok(k)){c.seq.push(k);dabGame()}else{c.miss++;$('#fb').innerHTML=`<div class="fb ko"><b>Pas encore</b>Pense à ce que demande la machine à ce moment-là.</div>`}});
+}
+
+
+/* ---------- Synthèses : cartes mentales à compléter, corrigées en classe ---------- */
+const SYNS={
+ s1:{hub:'Les moyens de paiement',bank:['authentification','bénéficiaire','chiffres','code','cours légal','créancier','cryptogramme','débiteur','instantané','lettres','mandat','payeur','permanent','RIB','signature'],br:[
+ {b:'Les espèces',it:[['Billets et pièces sont les seuls moyens de paiement à avoir',['cours légal'],': un commerçant ne peut pas les refuser.'],['Exception : un commerçant peut refuser un paiement de plus de',[50,'n'],'pièces.'],['Il est interdit de payer en espèces un professionnel au-delà de',[1000,'n'],'€.']]},
+ {b:'La carte bancaire',it:[['Sans contact, on peut payer sans code jusqu\'à',[50,'n'],'€ par achat.'],['Au-delà, le terminal demande une',['authentification'],': code, empreinte ou reconnaissance faciale.'],['Au dos de la carte : la signature et le',['cryptogramme'],'visuel.'],['Sur internet, on ne saisit jamais son',['code'],'à 4 chiffres : on valide l\'achat dans l\'appli de sa banque.']]},
+ {b:'Le chèque',it:[['On remplit toutes les mentions : montants, bénéficiaire, lieu, date et',['signature'],'.'],['Si les montants diffèrent, c\'est le montant en',['lettres'],'qui compte.']]},
+ {b:'Le virement',it:[['C\'est le',['payeur'],'qui fait le virement.'],['Pour cela, il lui faut le',['RIB'],'du bénéficiaire.'],['Le virement',['instantané'],'arrive en quelques secondes ; le virement',['permanent'],'se répète avec un montant fixe.']]},
+ {b:'Le prélèvement',it:[['Le',['créancier'],'retire l\'argent sur le compte du payeur, à date fixe.'],['Le payeur a donné son accord en signant un',['mandat'],'.'],['Le montant peut varier, mais il doit être annoncé avant le prélèvement.',null,'']]}]},
+ s2:{hub:'Se protéger des fraudes',bank:['cadenas','clavier','code','créancier','facture','inconnu','lien','mandat','mule','opposition','plainte','RIB','signature','urgence'],br:[
+ {b:'Les messages et les appels',it:[['Je ne clique jamais sur un',['lien'],'reçu dans un SMS ou un courriel douteux.'],['Ma banque ne me demande jamais un',['code'],'par téléphone.'],['Un « nouveau numéro » me demande de l\'argent en',['urgence'],': je vérifie en appelant la personne sur le numéro que je connais.']]},
+ {b:'Sur internet',it:[['Un site sûr : adresse vérifiée, « https » et',['cadenas'],', mentions légales.'],['Je valide dans l\'appli de ma banque seulement les achats que je suis en train de faire.',null,'']]},
+ {b:'Au distributeur',it:[['Je cache le',['clavier'],'avec ma main pour taper mon code.'],['Je ne me laisse pas distraire par un',['inconnu'],'.']]},
+ {b:'Mes coordonnées et les chèques',it:[['Je donne mon',['RIB'],'seulement à des personnes de confiance.'],['Je n\'encaisse jamais un chèque pour quelqu\'un d\'autre : c\'est la fraude à la',['mule'],'.']]},
+ {b:'Si je me fais piéger',it:[['Je fais',['opposition'],'immédiatement et je préviens ma banque.'],['Je porte',['plainte'],'.']]}]}
+};
+const SAVE={};
+function synth(key){
+  S.cur={id:key};paintScore();const D=SYNS[key];SAVE[key]=SAVE[key]||{};
+  const opts=D.bank.map(w=>`<option>${w}</option>`).join('');let n=0;
+  const blank=a=>{const id=key+'b'+(n++);return a[1]==='n'?`<input id="${id}" inputmode="numeric" aria-label="nombre à compléter">`:`<select id="${id}" aria-label="mot à compléter"><option value="">…</option>${opts}</select>`};
+  const line=it=>{if(!it[1])return `<p>${it[0]}</p>`;let h=it[0]+' ';it.slice(1).forEach(x=>{h+=Array.isArray(x)?blank(x)+' ':x+' '});return `<p>${h}</p>`};
+  const br=D.br.map(b=>`<div class="br"><h3>${b.b}</h3>${b.it.map(line).join('')}</div>`);
+  app.innerHTML=`<div class="panel" style="margin-bottom:16px"><h2>Synthèse ${key==='s1'?'1':'2'} : ${D.hub.toLowerCase()}</h2>
+   <p>Complète chaque repère de la carte mentale : tape les nombres et choisis les mots dans les listes. Quand tu as terminé, garde cet écran ouvert : nous corrigerons la carte ensemble.</p></div>
+   <div class="map">${br[0]}${br[1]}${br[2]}${br[3]}<div class="hub">${D.hub}</div>${br[4]}</div>
+   <div id="sr" style="margin-top:16px"></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn gold" id="fin">J'ai terminé</button><button class="btn ghost" id="hm2">Retour au plan des parcours</button></div>`;
+  const all=[...app.querySelectorAll('.br select,.br input')];
+  all.forEach(el=>{if(SAVE[key][el.id])el.value=SAVE[key][el.id];el.oninput=el.onchange=()=>{SAVE[key][el.id]=el.value}});
+  $('#fin').onclick=()=>{const empty=all.filter(el=>!el.value.trim()).length;
+    $('#sr').innerHTML=empty?`<div class="fb mid"><b>Il reste ${empty} case${empty>1?'s':''} vide${empty>1?'s':''}</b>Complète-les : même si tu hésites, propose une réponse. Nous corrigerons ensemble.</div>`:`<div class="fb ok"><b>Carte complète</b>Garde cet écran ouvert : nous allons la corriger ensemble.</div>`};
+  $('#hm2').onclick=home;window.scrollTo(0,0);
+}
+function finish(id){
+  S.done[id]=true;paintScore();
+  const max={p1:30,p2:36,card:6,dab:5}[id];const got=id==='p1'||id==='p2'?S.stars[id].reduce((a,b)=>a+b,0):S.stars[id];
+  const pct=got/max,badge=pct>=.85?'Expert·e des paiements':pct>=.6?'Bien parti·e':'En apprentissage';
+  const list=id==='p1'||id==='p2'?S.ret[id].filter(Boolean):[S.ret[id]];
+  app.innerHTML=`<div class="end panel"><span class="note">${S.name?esc(S.name)+', voici ton bilan':'Ton bilan'}</span>
+   <div class="big">${got} / ${max} ★</div><h2>${badge}</h2>
+   <p>${id==='p1'||id==='p2'?'Recopie ce score sur ton carnet de route, puis complète la synthèse.':'Recopie ce score sur ton carnet de route.'}</p>
+   ${id==='p1'||id==='p2'?'':`<div class="retenir"><b>Ce que Sam a appris</b><ul>${list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`}
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn gold" id="hm">Retour au plan des parcours</button><button class="btn ghost" id="re">Recommencer ce parcours</button>${id==='p1'||id==='p2'?'<button class="btn" id="sy">Passer à la synthèse</button>':''}</div></div>`;
+  $('#hm').onclick=home;if($('#sy'))$('#sy').onclick=()=>start(id==='p1'?'s1':'s2');$('#re').onclick=()=>start(id);window.scrollTo(0,0);
+}
+home();
+}
+</script>
+</body>
+</html>
